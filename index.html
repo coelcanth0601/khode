@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Khode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Khode Machine</title>
 <style>
   :root {
     --bg: #1a1a1a;
     --panel: #2a2a2a;
-    --panel-2: #333;
     --accent: #c9a227;
     --accent-2: #e6c34a;
     --text: #e8e8e8;
@@ -16,50 +15,136 @@
     --lamp-off: #3a3a3a;
     --lamp-on: #ffd54a;
     --border: #444;
+    --power-green: #4ade80;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
     font-family: 'Courier New', monospace;
     background: radial-gradient(circle at 50% 0%, #2a2a2a, #0d0d0d);
     color: var(--text);
     min-height: 100vh;
-    padding: 20px;
   }
+  body { padding: 12px; }
   h1 {
     text-align: center;
     color: var(--accent);
     letter-spacing: 4px;
     text-transform: uppercase;
-    font-size: 1.6rem;
-    margin: 10px 0 20px;
+    font-size: 1.5rem;
+    margin: 8px 0 16px;
     text-shadow: 0 0 15px rgba(201,162,39,0.4);
   }
+
   .machine {
-    max-width: 1100px;
+    max-width: 1200px;
     margin: 0 auto;
     background: linear-gradient(#2a2a2a, #1f1f1f);
     border: 2px solid var(--border);
     border-radius: 14px;
-    padding: 24px;
     box-shadow: 0 10px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+  }
+  .machine.powered-off .interactive {
+    opacity: 0.35;
+    pointer-events: none;
+    filter: grayscale(0.7);
+    transition: opacity 0.3s, filter 0.3s;
   }
 
+  /* ===== CORNER POWER BUTTON ===== */
+  .power-corner {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .power-corner-label {
+    font-size: 0.5rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .power-btn-socket {
+    position: relative;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #1a1a1a, #000);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.9),
+      inset 0 -1px 2px rgba(255,255,255,0.04),
+      0 1px 0 rgba(255,255,255,0.05);
+    border: 1px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .power-btn {
+    position: relative;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid #8a8a8a;
+    background: radial-gradient(circle at 38% 32%, #fefefe 0%, #e8e8e8 40%, #b8b8b8 75%, #8a8a8a 100%);
+    box-shadow:
+      inset 0 -1px 2px rgba(0,0,0,0.25),
+      inset 0 1px 1px rgba(255,255,255,0.9),
+      0 2px 3px rgba(0,0,0,0.6);
+    cursor: pointer;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    touch-action: none;
+    user-select: none;
+    padding: 0;
+  }
+  .power-btn:active,
+  .power-btn.pressed {
+    transform: translateY(1px);
+    box-shadow:
+      inset 0 1px 3px rgba(0,0,0,0.5),
+      0 1px 1px rgba(0,0,0,0.4);
+    background: radial-gradient(circle at 38% 32%, #e8e8e8 0%, #d0d0d0 40%, #a0a0a0 75%, #707070 100%);
+  }
+  /* tiny dot in center that lights up when on */
+  .power-btn::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #6a6a6a;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.4);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .power-btn.on::after {
+    background: var(--power-green);
+    box-shadow:
+      0 0 4px var(--power-green),
+      0 0 2px var(--power-green),
+      inset 0 0 1px #fff;
+  }
+
+  /* ===== TOOLBAR ===== */
   .toolbar {
     display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 8px;
+    padding: 12px 16px;
+    padding-right: 130px; /* leave room for corner power */
     flex-wrap: wrap;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
   }
   button.action {
     background: linear-gradient(#3a3a3a, #222);
     color: var(--accent-2);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 10px 18px;
+    padding: 9px 16px;
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     letter-spacing: 1px;
     text-transform: uppercase;
     cursor: pointer;
@@ -83,71 +168,231 @@
     border-color: #6a9a5a;
     color: #cfe8c0;
   }
+  button.action.muted {
+    background: linear-gradient(#5a2a2a, #3a1a1a);
+    border-color: #8a4a4a;
+    color: #e8b0b0;
+  }
 
+  /* ===== DIAL BOARD ===== */
   .settings {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    padding: 18px;
+    background: linear-gradient(#141414, #0d0d0d);
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
   }
-  .setting {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
+  .dial-group {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 6px;
+    padding: 10px 6px;
   }
-  .setting label {
-    display: block;
-    font-size: 0.7rem;
-    color: var(--muted);
-    text-transform: uppercase;
+  .dial-label {
+    font-size: 0.6rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 2px;
+    text-align: center;
+  }
+  .dial {
+    position: relative;
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #1a1a1a 35%, #0a0a0a 70%),
+      radial-gradient(circle at 30% 25%, rgba(255,255,255,0.06), transparent 60%);
+    border: 2px solid #000;
+    box-shadow:
+      inset 0 2px 6px rgba(255,255,255,0.05),
+      inset 0 -4px 12px rgba(0,0,0,0.9),
+      0 4px 10px rgba(0,0,0,0.7),
+      0 0 0 3px #1f1f1f, 0 0 0 4px #000;
+    user-select: none; touch-action: none; cursor: grab;
+  }
+  .dial:active { cursor: grabbing; }
+  .dial .dial-ticks {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; pointer-events: none;
+  }
+  .dial .knob {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 78px; height: 78px;
+    margin: -39px 0 0 -39px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5a5a5a 0%, #3a3a3a 35%, #1a1a1a 80%, #0a0a0a 100%);
+    border: 2px solid #000;
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,0.18),
+      inset 0 -6px 12px rgba(0,0,0,0.9),
+      0 6px 14px rgba(0,0,0,0.8);
+    transition: box-shadow 0.08s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dial .knob::before {
+    content: '';
+    position: absolute; inset: 4px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255,255,255,0.05) 0deg 4deg,
+      rgba(0,0,0,0.35) 4deg 8deg
+    );
+    mask: radial-gradient(circle, transparent 60%, #000 62%);
+    -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%);
+    pointer-events: none;
+  }
+  .dial .knob.dragging {
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,0.25),
+      inset 0 -6px 12px rgba(0,0,0,0.95),
+      0 8px 18px rgba(0,0,0,0.9),
+      0 0 20px rgba(201,162,39,0.35);
+  }
+  .dial .knob .pointer {
+    position: absolute;
+    top: 2px; left: 50%;
+    width: 4px; height: 14px;
+    margin-left: -2px;
+    background: linear-gradient(var(--accent-2), var(--accent));
+    border-radius: 2px;
+    box-shadow: 0 0 6px rgba(230,195,74,0.7);
+  }
+  .dial .knob .knob-label {
+    font-size: 0.9rem; font-weight: bold;
+    color: var(--accent-2);
     letter-spacing: 1px;
-    margin-bottom: 6px;
+    text-shadow: 0 1px 1px #000, 0 0 6px rgba(230,195,74,0.4);
+    z-index: 2; pointer-events: none;
   }
-  .setting select, .setting input {
+  .dial .knob .knob-label.small { font-size: 0.75rem; }
+  .dial .knob .knob-label.tiny { font-size: 0.6rem; letter-spacing: 0; }
+
+  .dial-readout {
+    font-size: 0.65rem; color: var(--accent);
+    letter-spacing: 2px; padding: 3px 10px;
+    background: #0a0a0a;
+    border: 1px solid #222;
+    border-radius: 4px;
+    min-width: 55px; text-align: center;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  /* triple letter selector */
+  .triple-selector {
+    display: flex; gap: 5px;
+    align-items: center; justify-content: center;
+  }
+  .wheel-col {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 2px;
+  }
+  .wheel-btn {
+    background: #1a1a1a;
+    color: var(--accent);
+    border: 1px solid #333;
+    border-radius: 3px;
+    padding: 2px 0;
+    cursor: pointer;
+    font-size: 0.55rem;
     width: 100%;
-    background: #111;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  .wheel-btn:active { background: #333; }
+  .wheel {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    background: radial-gradient(circle at 35% 30%, #4a4a4a, #1a1a1a 80%);
+    border: 2px solid #000;
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,0.15),
+      inset 0 -3px 6px rgba(0,0,0,0.9),
+      0 3px 6px rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: bold;
+    color: var(--accent-2);
+    text-shadow: 0 1px 1px #000, 0 0 6px rgba(230,195,74,0.4);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* plugboard */
+  .plugboard-area {
+    grid-column: 1 / -1;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 10px 14px;
+    background: linear-gradient(#141414, #0d0d0d);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .plugboard-area .label {
+    font-size: 0.6rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .plugboard-chips {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    min-height: 30px;
+  }
+  .plug-chip {
+    background: linear-gradient(#2a2a2a, #111);
     color: var(--accent-2);
     border: 1px solid var(--border);
     border-radius: 4px;
-    padding: 6px 8px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
     font-family: inherit;
-    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .plug-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .plug-chip.empty {
+    color: var(--muted);
+    font-style: italic;
+    cursor: default;
+    background: transparent;
+    border-style: dashed;
+  }
+  .plug-input-row { display: flex; gap: 6px; }
+  .plug-input-row input {
+    flex: 1;
+    background: #0a0a0a;
+    color: var(--accent-2);
+    border: 1px solid #222;
+    border-radius: 4px;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
     letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
   }
-  .setting input[type="text"] { text-transform: uppercase; }
-  .setting select:focus, .setting input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(201,162,39,0.25);
-  }
+  .plug-input-row input:focus { outline: none; border-color: var(--accent); }
 
+  /* ROTORS / LAMPS / KEYBOARD */
   .rotors {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin: 20px 0;
+    display: flex; justify-content: center; gap: 10px;
+    padding: 14px;
   }
   .rotor {
     background: linear-gradient(#3a3a3a, #222);
     border: 2px solid var(--border);
     border-radius: 8px;
-    padding: 8px 14px;
-    min-width: 70px;
-    text-align: center;
+    padding: 6px 12px;
+    min-width: 64px; text-align: center;
   }
-  .rotor .name { font-size: 0.7rem; color: var(--muted); letter-spacing: 1px; }
+  .rotor .name { font-size: 0.65rem; color: var(--muted); letter-spacing: 1px; }
   .rotor .letter {
-    font-size: 1.8rem; font-weight: bold; color: var(--accent-2);
+    font-size: 1.6rem; font-weight: bold; color: var(--accent-2);
     text-shadow: 0 0 8px rgba(230,195,74,0.5);
   }
 
   .lampboard {
     display: grid;
     grid-template-columns: repeat(13, 1fr);
-    gap: 6px;
-    margin: 20px 0;
-    padding: 14px;
+    gap: 5px;
+    padding: 12px;
+    margin: 0 14px;
     background: #141414;
     border-radius: 8px;
     border: 1px solid var(--border);
@@ -157,11 +402,14 @@
     border-radius: 50%;
     background: var(--lamp-off);
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.85rem; color: #555; border: 2px solid #222;
+    font-size: 0.75rem;
+    color: #555;
+    border: 2px solid #222;
     transition: all 0.08s;
   }
   .lamp.on {
-    background: var(--lamp-on); color: #000;
+    background: var(--lamp-on);
+    color: #000;
     box-shadow: 0 0 14px var(--lamp-on), 0 0 4px var(--lamp-on);
     border-color: #fff2b0;
   }
@@ -169,8 +417,8 @@
   .keyboard {
     display: grid;
     grid-template-columns: repeat(13, 1fr);
-    gap: 6px;
-    margin-bottom: 20px;
+    gap: 5px;
+    padding: 12px 14px;
   }
   .key {
     aspect-ratio: 1;
@@ -179,11 +427,12 @@
     color: var(--text);
     border: 2px solid #000;
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.06s;
     box-shadow: 0 3px 0 #000, 0 4px 6px rgba(0,0,0,0.5);
+    touch-action: manipulation;
   }
   .key:hover { background: radial-gradient(circle at 35% 30%, #666, #222); }
   .key:active {
@@ -192,21 +441,22 @@
     background: radial-gradient(circle at 35% 30%, #777, #333);
   }
 
+  /* IO */
   .io {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 20px;
+    gap: 12px;
+    padding: 0 14px 14px;
   }
   .io-panel {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 12px;
+    padding: 10px;
   }
   .io-panel h3 {
-    margin: 0 0 8px;
-    font-size: 0.7rem;
+    margin: 0 0 6px;
+    font-size: 0.65rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -222,42 +472,38 @@
     font-size: 1rem;
     letter-spacing: 2px;
     resize: vertical;
-    min-height: 70px;
+    min-height: 64px;
   }
   .io-panel textarea:focus { outline: none; border-color: var(--accent); }
-  .io-panel .morse {
-    margin-top: 8px;
-    font-size: 0.85rem;
-    color: var(--accent);
-    letter-spacing: 1px;
-    word-break: break-all;
-    min-height: 20px;
-  }
   .io-panel .morse-label {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-top: 8px;
+    margin-top: 6px;
+  }
+  .io-panel .morse {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    word-break: break-all;
+    min-height: 18px;
   }
 
   .buttons {
-    display: flex;
-    gap: 10px;
+    display: flex; gap: 8px;
     justify-content: center;
-    margin-top: 20px;
+    padding: 0 14px 18px;
     flex-wrap: wrap;
   }
 
+  /* MODAL */
   .overlay {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: rgba(0,0,0,0.85);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 20px;
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
     backdrop-filter: blur(4px);
   }
   .overlay.show { display: flex; }
@@ -265,71 +511,166 @@
     background: linear-gradient(#2a2a2a, #1a1a1a);
     border: 2px solid var(--accent);
     border-radius: 14px;
-    max-width: 720px;
-    width: 100%;
+    max-width: 720px; width: 100%;
     max-height: 88vh;
     overflow-y: auto;
-    padding: 28px 32px;
+    padding: 24px 24px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-    line-height: 1.7;
+    line-height: 1.65;
   }
   .modal h2 {
-    margin: 0 0 4px;
-    color: var(--accent-2);
-    font-size: 1.4rem;
-    letter-spacing: 2px;
+    margin: 0 0 4px; color: var(--accent-2);
+    font-size: 1.25rem; letter-spacing: 2px;
   }
   .modal .subtitle {
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-bottom: 20px;
-    font-style: italic;
+    color: var(--muted); font-size: 0.8rem;
+    margin-bottom: 18px; font-style: italic;
   }
   .modal h3 {
-    color: var(--accent);
-    font-size: 1rem;
-    margin: 22px 0 8px;
-    letter-spacing: 1px;
+    color: var(--accent); font-size: 0.95rem;
+    margin: 20px 0 8px; letter-spacing: 1px;
     border-bottom: 1px solid var(--border);
     padding-bottom: 6px;
   }
-  .modal p, .modal li {
-    font-size: 0.95rem;
-    color: #d8d8d8;
-  }
-  .modal ul { padding-left: 22px; }
-  .modal li { margin: 6px 0; }
+  .modal p, .modal li { font-size: 0.9rem; color: #d8d8d8; }
+  .modal ul { padding-left: 20px; }
+  .modal li { margin: 5px 0; }
   .modal code {
-    background: #111;
-    color: var(--accent-2);
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-size: 0.9em;
+    background: #111; color: var(--accent-2);
+    padding: 2px 6px; border-radius: 3px; font-size: 0.9em;
   }
   .modal .step {
     background: #1a1a1a;
     border-left: 3px solid var(--accent);
-    padding: 10px 14px;
-    margin: 10px 0;
+    padding: 10px 14px; margin: 10px 0;
     border-radius: 4px;
   }
   .modal .step strong { color: var(--accent-2); }
   .modal .close-row {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 24px;
-    position: sticky;
-    bottom: 0;
-    padding-top: 12px;
+    display: flex; justify-content: flex-end;
+    margin-top: 20px;
+    position: sticky; bottom: 0;
+    padding-top: 10px;
     background: linear-gradient(transparent, #1a1a1a 40%);
   }
 
-  @media (max-width: 700px) {
-    .io { grid-template-columns: 1fr; }
-    .lampboard, .keyboard { grid-template-columns: repeat(13, 1fr); }
-    .lamp, .key { font-size: 0.6rem; }
-    .rotor .letter { font-size: 1.2rem; }
+  /* DESKTOP */
+  @media (min-width: 769px) {
+    .machine { padding: 0; }
+    .desktop-main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+    }
+    .desktop-left {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .desktop-right {
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(#181818, #111);
+    }
+    .settings { grid-template-columns: repeat(4, 1fr); }
+    .dial-group:nth-child(5),
+    .dial-group:nth-child(6) { grid-column: span 2; }
+    .desktop-right .rotors { padding: 12px 14px 6px; }
+    .desktop-right .lampboard { margin: 0 14px; }
+    .desktop-right .keyboard { padding: 10px 14px 14px; }
+    .io {
+      grid-template-columns: 1fr;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .desktop-left .buttons {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    body { padding: 8px; }
+    h1 { font-size: 1.15rem; letter-spacing: 2px; margin: 6px 0 12px; }
+
+    .desktop-main { display: flex; flex-direction: column; }
+    .desktop-left { display: contents; }
+    .desktop-right { display: contents; }
+
+    .power-corner { top: 8px; right: 8px; gap: 5px; }
+    .power-corner-label { font-size: 0.45rem; letter-spacing: 1px; }
+    .power-btn-socket { width: 26px; height: 26px; }
+    .power-btn { width: 19px; height: 19px; }
+    .power-btn::after { width: 4px; height: 4px; }
+
+    .toolbar {
+      padding: 10px 10px;
+      padding-right: 100px;
+      gap: 6px;
+    }
+    button.action { padding: 8px 12px; font-size: 0.72rem; }
+
+    .settings {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 14px 10px;
+    }
+    .dial { width: 90px; height: 90px; }
+    .dial .knob { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+    .dial .knob .knob-label { font-size: 0.8rem; }
+    .dial .knob .knob-label.small { font-size: 0.65rem; }
+    .dial .knob .knob-label.tiny { font-size: 0.55rem; }
+    .dial-label { font-size: 0.55rem; letter-spacing: 1px; }
+    .dial-readout { font-size: 0.6rem; padding: 2px 6px; min-width: 44px; }
+    .wheel { width: 32px; height: 32px; font-size: 0.85rem; }
+    .wheel-btn { font-size: 0.5rem; }
+
+    .settings { order: 1; }
+    .rotors { order: 2; padding: 10px; gap: 8px; }
+    .rotor { min-width: 56px; padding: 5px 10px; }
+    .rotor .letter { font-size: 1.35rem; }
+    .rotor .name { font-size: 0.55rem; }
+    .lampboard {
+      order: 3;
+      margin: 0 10px;
+      padding: 10px;
+      gap: 4px;
+    }
+    .lamp { font-size: 0.62rem; }
+    .keyboard {
+      order: 4;
+      padding: 10px;
+      gap: 4px;
+    }
+    .key { font-size: 0.68rem; }
+    .io {
+      order: 5;
+      grid-template-columns: 1fr;
+      padding: 0 10px 10px;
+    }
+    .buttons {
+      order: 6;
+      padding: 0 10px 14px;
+      gap: 6px;
+    }
+    .buttons button.action { flex: 1 1 45%; padding: 10px 8px; font-size: 0.72rem; }
+
+    .plugboard-area { padding: 10px; }
+    .plug-chip { font-size: 0.72rem; padding: 4px 8px; }
+
+    .toolbar { order: 0; }
     .modal { padding: 20px 18px; }
+    .modal h2 { font-size: 1.1rem; }
+  }
+
+  @media (max-width: 380px) {
+    .settings { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 6px; }
+    .dial { width: 80px; height: 80px; }
+    .dial .knob { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+    .lamp { font-size: 0.55rem; }
+    .key { font-size: 0.6rem; }
+    .toolbar { padding-right: 90px; }
   }
 </style>
 </head>
@@ -339,11 +680,14 @@
 
 <div class="overlay" id="instrOverlay">
   <div class="modal">
-    <h2>The Enigma </h2>
-    <div class="subtitle">Made By Rachit Ranade</div>
+    <h2>How to Use the Khode Machine</h2>
+    <div class="subtitle">A simple guide — no experience needed</div>
 
-    <h3>What is the Enigma machine?</h3>
+    <h3>What is the Khode machine?</h3>
     <p>The Khode machine is a <strong>secret code maker</strong> inspired by the code machines of World War II. You type a message, and it scrambles the letters into gibberish. Only someone with the <em>same settings</em> can unscramble it back.</p>
+
+    <h3>First: Power it on</h3>
+    <div class="step"><strong>Press the small white button in the top-right corner.</strong> A green dot lights up in its center when the machine is running. Press it again to shut off.</div>
 
     <h3>The Big Idea</h3>
     <div class="step"><strong>Same settings = same result.</strong> If you and your friend both set your machines to exactly the same options, you can read each other's secret messages. Anyone without those exact settings just sees nonsense.</div>
@@ -351,42 +695,23 @@
     <h3>Quick Start (3 steps)</h3>
     <div class="step"><strong>1.</strong> Type a message in the <strong>Input</strong> box (like <code>HELLO WORLD</code>).</div>
     <div class="step"><strong>2.</strong> Look at the <strong>Output</strong> box — that is your scrambled secret code.</div>
-    <div class="step"><strong>3.</strong> To decode a secret, paste it into <strong>Input</strong> and press <strong>Encrypt</strong> again. Yes — the same button does both. That is how the machine works.</div>
+    <div class="step"><strong>3.</strong> To decode a secret, paste it into <strong>Input</strong> and press <strong>Encrypt</strong> again. Yes — the same button does both.</div>
 
-    <h3>What do all the settings mean?</h3>
-    <ul>
-      <li><strong>Rotor 1 / 2 / 3</strong> — Three spinning wheels inside the machine. Different wheels mix letters differently. Just pick three (I, II, III...) and remember them.</li>
-      <li><strong>Reflector</strong> — A mirror inside that bounces letters back. Choose B or C and stick with it.</li>
-      <li><strong>Positions</strong> — The starting spot of the three wheels, like <code>AAA</code> or <code>XYZ</code>. These change every time a letter is typed — that is the scrambling.</li>
-      <li><strong>Ring Settings</strong> — A tweak to each wheel's internal wiring. Usually leave as <code>AAA</code> if you are just experimenting.</li>
-      <li><strong>Plugboard</strong> — A set of letter pairs that swap with each other (like <code>AV</code> means A becomes V and V becomes A). Extra scrambling on top.</li>
-    </ul>
+    <h3>The Dials</h3>
+    <div class="step">
+      The machine has <strong>knurled rotary dials</strong> like an old stereo. You can:
+      <ul>
+        <li><strong>Click and drag</strong> the knob up or down.</li>
+        <li><strong>Scroll the mouse wheel</strong> over a dial (desktop only).</li>
+        <li><strong>Tap and drag</strong> on mobile.</li>
+      </ul>
+    </div>
 
     <h3>The Golden Rule</h3>
     <div class="step"><strong>To decode, use the SAME settings you used to encode.</strong> If your friend used rotors I-II-III with positions AAA, you must use the exact same. Otherwise you get garbage.</div>
 
-    <h3>Ways to type</h3>
-    <ul>
-      <li>Click the round <strong>letter buttons</strong> on screen.</li>
-      <li>Or just type on your <strong>real keyboard</strong> — it works too.</li>
-    </ul>
-
-    <h3>Try this experiment</h3>
-    <div class="step">
-      Type <code>HELLO</code> in Input. Notice the Output is scrambled. Now type <code>H</code> again — see how the rotors spin? Each letter you press changes the wheels, so the same letter typed twice gives <em>different</em> results. That is why the Khode machine was so hard to crack.
-    </div>
-
     <h3>Morse Code Button</h3>
-    <p>Press <strong>Play Morse</strong> to hear the Output as real Morse code beeps. That is how radio operators sent messages — short beeps (dots) and long beeps (dashes).</p>
-
-    <h3>Button Guide</h3>
-    <ul>
-      <li><strong>Play Morse</strong> — Hear the output as beeps.</li>
-      <li><strong>Encrypt</strong> — Scramble (or unscramble) the input text.</li>
-      <li><strong>Decrypt</strong> — Same as Encrypt. The machine is its own mirror.</li>
-      <li><strong>Reset Rotors</strong> — Put wheels back to starting positions and clear the output.</li>
-      <li><strong>Clear</strong> — Erase everything.</li>
-    </ul>
+    <p>Press <strong>Play Morse</strong> to hear the Output as real Morse code beeps.</p>
 
     <div class="close-row">
       <button class="action primary" id="closeInstr">Got it — close</button>
@@ -394,85 +719,100 @@
   </div>
 </div>
 
-<div class="machine">
+<div class="machine powered-off" id="machineBox">
+
+  <!-- CORNER POWER BUTTON -->
+  <div class="power-corner">
+    <span class="power-corner-label">Power</span>
+    <div class="power-btn-socket">
+      <button class="power-btn" id="powerBtn" aria-label="Power"></button>
+    </div>
+  </div>
 
   <div class="toolbar">
     <button class="action" id="instrBtn">Instructions</button>
     <button class="action" id="playMorseBtn">Play Morse</button>
+    <button class="action" id="soundToggle">Sound On</button>
   </div>
 
-  <div class="settings">
-    <div class="setting">
-      <label>Rotor 1 (Left)</label>
-      <select id="rotor1">
-        <option value="I">I</option><option value="II">II</option>
-        <option value="III">III</option><option value="IV">IV</option>
-        <option value="V">V</option>
-      </select>
-    </div>
-    <div class="setting">
-      <label>Rotor 2 (Middle)</label>
-      <select id="rotor2">
-        <option value="I">I</option><option value="II" selected>II</option>
-        <option value="III">III</option><option value="IV">IV</option>
-        <option value="V">V</option>
-      </select>
-    </div>
-    <div class="setting">
-      <label>Rotor 3 (Right)</label>
-      <select id="rotor3">
-        <option value="I">I</option><option value="II">II</option>
-        <option value="III" selected>III</option><option value="IV">IV</option>
-        <option value="V">V</option>
-      </select>
-    </div>
-    <div class="setting">
-      <label>Reflector</label>
-      <select id="reflector">
-        <option value="B" selected>B</option><option value="C">C</option>
-      </select>
-    </div>
-    <div class="setting">
-      <label>Positions (A-Z)</label>
-      <input type="text" id="positions" value="AAA" maxlength="3">
-    </div>
-    <div class="setting">
-      <label>Ring Settings (A-Z)</label>
-      <input type="text" id="rings" value="AAA" maxlength="3">
-    </div>
-    <div class="setting" style="grid-column: span 2;">
-      <label>Plugboard Pairs (e.g. AV BS CG)</label>
-      <input type="text" id="plugboard" value="AV BS CG DL FU HZ IN KM OW RX">
-    </div>
-  </div>
+  <div class="desktop-main">
 
-  <div class="rotors" id="rotorDisplay">
-    <div class="rotor"><div class="name">LEFT</div><div class="letter">A</div></div>
-    <div class="rotor"><div class="name">MIDDLE</div><div class="letter">A</div></div>
-    <div class="rotor"><div class="name">RIGHT</div><div class="letter">A</div></div>
-  </div>
+    <div class="desktop-left">
 
-  <div class="lampboard" id="lampboard"></div>
-  <div class="keyboard" id="keyboard"></div>
+      <div class="settings interactive">
+        <div class="dial-group">
+          <div class="dial-label">Rotor 1 (Left)</div>
+          <div class="dial" id="dial-rotor1"></div>
+          <div class="dial-readout" id="read-rotor1">I</div>
+        </div>
+        <div class="dial-group">
+          <div class="dial-label">Rotor 2 (Middle)</div>
+          <div class="dial" id="dial-rotor2"></div>
+          <div class="dial-readout" id="read-rotor2">II</div>
+        </div>
+        <div class="dial-group">
+          <div class="dial-label">Rotor 3 (Right)</div>
+          <div class="dial" id="dial-rotor3"></div>
+          <div class="dial-readout" id="read-rotor3">III</div>
+        </div>
+        <div class="dial-group">
+          <div class="dial-label">Reflector</div>
+          <div class="dial" id="dial-reflector"></div>
+          <div class="dial-readout" id="read-reflector">B</div>
+        </div>
 
-  <div class="io">
-    <div class="io-panel">
-      <h3>Input (Plaintext)</h3>
-      <textarea id="input" placeholder="Type or paste text...">HELLO WORLD</textarea>
+        <div class="dial-group">
+          <div class="dial-label">Positions</div>
+          <div class="triple-selector" id="positions-triple"></div>
+          <div class="dial-readout" id="read-positions">AAA</div>
+        </div>
+        <div class="dial-group">
+          <div class="dial-label">Ring Settings</div>
+          <div class="triple-selector" id="rings-triple"></div>
+          <div class="dial-readout" id="read-rings">AAA</div>
+        </div>
+
+        <div class="plugboard-area">
+          <div class="label">Plugboard Pairs (tap a pair to remove, or type below)</div>
+          <div class="plugboard-chips" id="plugChips"></div>
+          <div class="plug-input-row">
+            <input type="text" id="plugInput" placeholder="Add pair, e.g. AB, then Enter" maxlength="2">
+          </div>
+        </div>
+      </div>
+
+      <div class="io interactive">
+        <div class="io-panel">
+          <h3>Input (Plaintext)</h3>
+          <textarea id="input" placeholder="Type or paste text...">HELLO WORLD</textarea>
+        </div>
+        <div class="io-panel">
+          <h3>Output (Ciphertext)</h3>
+          <textarea id="output" readonly></textarea>
+          <div class="morse-label">Morse Preview</div>
+          <div class="morse" id="morseOut">—</div>
+        </div>
+      </div>
+
+      <div class="buttons interactive">
+        <button class="action" id="encryptBtn">Encrypt</button>
+        <button class="action" id="decryptBtn">Decrypt (Same Settings)</button>
+        <button class="action" id="resetBtn">Reset Rotors</button>
+        <button class="action" id="clearBtn">Clear</button>
+      </div>
     </div>
-    <div class="io-panel">
-      <h3>Output (Ciphertext)</h3>
-      <textarea id="output" readonly></textarea>
-      <div class="morse-label">Morse Preview</div>
-      <div class="morse" id="morseOut">—</div>
-    </div>
-  </div>
 
-  <div class="buttons">
-    <button class="action" id="encryptBtn">Encrypt</button>
-    <button class="action" id="decryptBtn">Decrypt (Same Settings)</button>
-    <button class="action" id="resetBtn">Reset Rotors</button>
-    <button class="action" id="clearBtn">Clear</button>
+    <div class="desktop-right">
+      <div class="rotors interactive" id="rotorDisplay">
+        <div class="rotor"><div class="name">LEFT</div><div class="letter">A</div></div>
+        <div class="rotor"><div class="name">MIDDLE</div><div class="letter">A</div></div>
+        <div class="rotor"><div class="name">RIGHT</div><div class="letter">A</div></div>
+      </div>
+
+      <div class="lampboard interactive" id="lampboard"></div>
+      <div class="keyboard interactive" id="keyboard"></div>
+    </div>
+
   </div>
 </div>
 
@@ -501,14 +841,14 @@ class Rotor {
   step() { this.position = (this.position + 1) % 26; return this.position === this.notch; }
   atNotch() { return this.position === this.notch; }
   forward(c) {
-    const shifted = (c + this.position - this.ring + 26) % 26;
-    const out = this.wiring.charCodeAt(shifted) - 65;
-    return (out - this.position + this.ring + 26) % 26;
+    const s = (c + this.position - this.ring + 26) % 26;
+    const o = this.wiring.charCodeAt(s) - 65;
+    return (o - this.position + this.ring + 26) % 26;
   }
   backward(c) {
-    const shifted = (c + this.position - this.ring + 26) % 26;
-    const idx = this.wiring.indexOf(String.fromCharCode(shifted + 65));
-    return (idx - this.position + this.ring + 26) % 26;
+    const s = (c + this.position - this.ring + 26) % 26;
+    const i = this.wiring.indexOf(String.fromCharCode(s + 65));
+    return (i - this.position + this.ring + 26) % 26;
   }
 }
 
@@ -554,12 +894,12 @@ class Khode {
   getPositions() { return this.rotors.map(r => String.fromCharCode(r.position + 65)).join(''); }
 }
 
-/* ============ Morse Code ============ */
+/* ============ Morse ============ */
 const MORSE = {
-  A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....',
-  I:'..', J:'.---', K:'-.-', L:'.-..', M:'--', N:'-.', O:'---', P:'.--.',
-  Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-',
-  Y:'-.--', Z:'--..',
+  A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',
+  I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',
+  Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',
+  Y:'-.--',Z:'--..',
   '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-',
   '5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
   '.':'.-.-.-', ',':'--..--', '?':'..--..', "'":'.----.', '!':'-.-.--',
@@ -574,39 +914,132 @@ function textToMorse(text) {
   }).filter(Boolean).join(' ');
 }
 
-/* ============ Morse Audio Playback ============ */
+/* ============ Audio ============ */
 let audioCtx = null;
-let playAbort = false;
+let soundMuted = false;
+let humNodes = null;
+let powerOn = false;
 
 function getAudioCtx() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
 
-function playTone(durationMs, freq = 700) {
+function playTone(durationMs, freq = 700, vol = 0.25, type = 'sine') {
   return new Promise((resolve) => {
+    if (soundMuted) return resolve();
     const ctx = getAudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
+    osc.type = type; osc.frequency.value = freq;
     const now = ctx.currentTime;
     const dur = durationMs / 1000;
+    const atk = Math.min(0.005, dur / 4);
+    const rel = Math.min(0.02, dur / 3);
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.25, now + 0.005);
-    gain.gain.setValueAtTime(0.25, now + dur - 0.005);
+    gain.gain.linearRampToValueAtTime(vol, now + atk);
+    gain.gain.setValueAtTime(vol, now + dur - rel);
     gain.gain.linearRampToValueAtTime(0, now + dur);
     osc.connect(gain).connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur);
+    osc.start(now); osc.stop(now + dur);
     osc.onended = () => resolve();
   });
 }
 
-function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function playNoise(durationMs, vol = 0.15, filterFreq = 2000) {
+  return new Promise((resolve) => {
+    if (soundMuted) return resolve();
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const dur = durationMs / 1000;
+    const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass'; filter.frequency.value = filterFreq; filter.Q.value = 1.2;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start(now); src.stop(now + dur);
+    src.onended = () => resolve();
+  });
+}
+
+function startHum() {
+  if (humNodes || soundMuted) return;
+  const ctx = getAudioCtx();
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+
+  const osc1 = ctx.createOscillator(); osc1.type = 'sine'; osc1.frequency.value = 50;
+  const osc2 = ctx.createOscillator(); osc2.type = 'sine'; osc2.frequency.value = 100;
+  const osc3 = ctx.createOscillator(); osc3.type = 'triangle'; osc3.frequency.value = 150;
+  const g1 = ctx.createGain(); g1.gain.value = 0.06;
+  const g2 = ctx.createGain(); g2.gain.value = 0.025;
+  const g3 = ctx.createGain(); g3.gain.value = 0.008;
+
+  const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.3;
+  const lfoGain = ctx.createGain(); lfoGain.gain.value = 1.5;
+  lfo.connect(lfoGain).connect(osc1.frequency);
+
+  osc1.connect(g1).connect(master);
+  osc2.connect(g2).connect(master);
+  osc3.connect(g3).connect(master);
+
+  osc1.start(); osc2.start(); osc3.start(); lfo.start();
+  const now = ctx.currentTime;
+  master.gain.linearRampToValueAtTime(0.07, now + 0.4);
+
+  humNodes = { master, osc1, osc2, osc3, lfo };
+}
+
+function stopHum() {
+  if (!humNodes) return;
+  const ctx = getAudioCtx();
+  const { master, osc1, osc2, osc3, lfo } = humNodes;
+  const now = ctx.currentTime;
+  master.gain.cancelScheduledValues(now);
+  master.gain.setValueAtTime(master.gain.value, now);
+  master.gain.linearRampToValueAtTime(0, now + 0.3);
+  setTimeout(() => { try { osc1.stop(); osc2.stop(); osc3.stop(); lfo.stop(); } catch(e){} }, 350);
+  humNodes = null;
+}
+
+const SFX = {
+  keyDown() { playNoise(45, 0.18, 1500); playTone(35, 180, 0.10, 'square'); },
+  keyUp() { playNoise(25, 0.10, 900); },
+  rotorStep() { playNoise(30, 0.09, 700); },
+  lampOn() { playTone(60, 1200, 0.10, 'sine'); },
+  plugSnap() { playNoise(55, 0.20, 2500); playTone(50, 300, 0.12, 'triangle'); },
+  dialClick() { playNoise(18, 0.08, 3200); },
+  dialBigClick() { playNoise(22, 0.11, 2400); },
+  reset() { playTone(120, 440, 0.18, 'triangle'); setTimeout(() => playTone(160, 660, 0.18, 'triangle'), 100); },
+  clear() { playNoise(120, 0.15, 1000); },
+  modalOpen() { playTone(100, 500, 0.12, 'sine'); setTimeout(() => playTone(140, 750, 0.12, 'sine'), 90); },
+  modalClose() { playTone(100, 750, 0.12, 'sine'); setTimeout(() => playTone(140, 500, 0.12, 'sine'), 90); },
+  error() { playTone(160, 200, 0.20, 'sawtooth'); },
+  success() { playTone(70, 660, 0.15, 'sine'); setTimeout(() => playTone(120, 990, 0.18, 'sine'), 70); },
+  buttonPress() { playNoise(22, 0.10, 2800); playTone(30, 320, 0.10, 'square'); },
+  powerOn() {
+    playNoise(120, 0.2, 400);
+    playTone(80, 120, 0.25, 'square');
+    setTimeout(() => playTone(160, 60, 0.2, 'sine'), 60);
+  },
+  powerOff() {
+    playNoise(100, 0.18, 600);
+    playTone(140, 60, 0.22, 'sine');
+    setTimeout(() => playTone(60, 90, 0.15, 'triangle'), 80);
+  },
+};
+
+/* ============ Morse playback ============ */
+let playAbort = false;
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 async function playMorseString(morseStr, wpm = 18) {
   const unit = 1200 / wpm;
@@ -619,72 +1052,386 @@ async function playMorseString(morseStr, wpm = 18) {
     for (let j = 0; j < token.length; j++) {
       if (playAbort) break;
       const sym = token[j];
-      if (sym === '.') await playTone(unit);
-      else if (sym === '-') await playTone(unit * 3);
+      if (sym === '.') await playTone(unit, 700, 0.25, 'sine');
+      else if (sym === '-') await playTone(unit * 3, 700, 0.25, 'sine');
       if (j < token.length - 1) await sleep(unit);
     }
     if (i < tokens.length - 1) await sleep(unit * 3);
   }
 }
 
-/* ============ UI Wiring ============ */
+/* ============ DOM refs ============ */
 const $ = id => document.getElementById(id);
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ROTOR_OPTIONS = ['I', 'II', 'III', 'IV', 'V'];
+const REFLECTOR_OPTIONS = ['B', 'C'];
 
+let curPositions = 'AAA';
+let curRings = 'AAA';
+let curPlugPairs = ['AV','BS','CG','DL','FU','HZ','IN','KM','OW','RX'];
+
+/* ============ POWER BUTTON ============ */
+const powerBtn = $('powerBtn');
+
+let pressStart = 0;
+let pressing = false;
+let powerToggleLock = false;
+
+function doPowerToggle() {
+  if (powerToggleLock) return;
+  powerToggleLock = true;
+  setTimeout(() => powerToggleLock = false, 350);
+
+  powerOn = !powerOn;
+  const box = $('machineBox');
+
+  if (powerOn) {
+    box.classList.remove('powered-off');
+    powerBtn.classList.add('on');
+    SFX.powerOn();
+    setTimeout(startHum, 150);
+    if ($('input').value.trim()) setTimeout(encryptText, 300);
+  } else {
+    box.classList.add('powered-off');
+    powerBtn.classList.remove('on');
+    stopHum();
+    SFX.powerOff();
+  }
+}
+
+function onPressStart(e) {
+  e.preventDefault();
+  pressing = true;
+  pressStart = performance.now();
+  powerBtn.classList.add('pressed');
+  SFX.buttonPress();
+  getAudioCtx();
+  try { powerBtn.setPointerCapture(e.pointerId); } catch(_) {}
+}
+
+function onPressEnd(e) {
+  if (!pressing) return;
+  pressing = false;
+  powerBtn.classList.remove('pressed');
+  const held = performance.now() - pressStart;
+  if (held >= 100) doPowerToggle();
+}
+
+powerBtn.addEventListener('pointerdown', onPressStart);
+powerBtn.addEventListener('pointerup', onPressEnd);
+powerBtn.addEventListener('pointercancel', () => {
+  pressing = false;
+  powerBtn.classList.remove('pressed');
+});
+powerBtn.addEventListener('click', (e) => e.preventDefault());
+
+/* ============ Rotary Dial ============ */
+class Dial {
+  constructor(el, options, initial, onChange) {
+    this.el = el;
+    this.options = options;
+    this.valueIndex = Math.max(0, options.indexOf(initial));
+    this.onChange = onChange;
+    this.dragStartY = 0;
+    this.dragStartIndex = 0;
+    this.dragging = false;
+    this.build();
+    this.update();
+  }
+  build() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'dial-ticks');
+    svg.setAttribute('viewBox', '0 0 120 120');
+    const cx = 60, cy = 60, r1 = 54, r2 = 58;
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2 - Math.PI / 2;
+      const x1 = cx + Math.cos(angle) * r1;
+      const y1 = cy + Math.sin(angle) * r1;
+      const x2 = cx + Math.cos(angle) * r2;
+      const y2 = cy + Math.sin(angle) * r2;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', i % 6 === 0 ? '#c9a227' : '#555');
+      line.setAttribute('stroke-width', i % 6 === 0 ? '2' : '1');
+      line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+    }
+    this.el.appendChild(svg);
+
+    const knob = document.createElement('div');
+    knob.className = 'knob';
+    const pointer = document.createElement('div');
+    pointer.className = 'pointer';
+    knob.appendChild(pointer);
+    const label = document.createElement('div');
+    label.className = 'knob-label';
+    knob.appendChild(label);
+    this.knob = knob;
+    this.knobLabel = label;
+    this.el.appendChild(knob);
+
+    knob.addEventListener('pointerdown', (e) => this.onDown(e));
+    knob.addEventListener('pointermove', (e) => this.onMove(e));
+    knob.addEventListener('pointerup', (e) => this.onUp(e));
+    knob.addEventListener('pointercancel', (e) => this.onUp(e));
+    this.el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (!powerOn) return;
+      this.step(e.deltaY > 0 ? 1 : -1);
+    }, { passive: false });
+  }
+  onDown(e) {
+    if (!powerOn) return;
+    e.preventDefault();
+    this.dragging = true;
+    this.dragStartY = e.clientY;
+    this.dragStartIndex = this.valueIndex;
+    this.knob.classList.add('dragging');
+    try { this.knob.setPointerCapture(e.pointerId); } catch(_) {}
+    getAudioCtx();
+  }
+  onMove(e) {
+    if (!this.dragging) return;
+    const delta = e.clientY - this.dragStartY;
+    const steps = Math.round(delta / 18);
+    const newIndex = this.clamp(this.dragStartIndex + steps);
+    if (newIndex !== this.valueIndex) {
+      const diff = Math.abs(newIndex - this.valueIndex);
+      this.valueIndex = newIndex;
+      this.update();
+      SFX.dialClick();
+      if (diff > 1) SFX.dialBigClick();
+      this.onChange(this.getValue());
+    }
+  }
+  onUp() {
+    if (!this.dragging) return;
+    this.dragging = false;
+    this.knob.classList.remove('dragging');
+  }
+  clamp(i) { return Math.max(0, Math.min(this.options.length - 1, i)); }
+  step(dir) {
+    const n = this.clamp(this.valueIndex + dir);
+    if (n !== this.valueIndex) {
+      this.valueIndex = n;
+      this.update();
+      SFX.dialClick();
+      this.onChange(this.getValue());
+    }
+  }
+  getValue() { return this.options[this.valueIndex]; }
+  setValue(v) {
+    const i = this.options.indexOf(v);
+    if (i >= 0 && i !== this.valueIndex) { this.valueIndex = i; this.update(); }
+  }
+  update() {
+    const val = this.getValue();
+    this.knobLabel.textContent = val;
+    this.knobLabel.className = 'knob-label';
+    if (val.length >= 3) this.knobLabel.classList.add('tiny');
+    else if (val.length === 2) this.knobLabel.classList.add('small');
+    const total = this.options.length;
+    const ratio = total > 1 ? this.valueIndex / (total - 1) : 0.5;
+    const angle = -135 + ratio * 270;
+    this.knob.style.transform = `rotate(${angle}deg)`;
+    this.knobLabel.style.transform = `rotate(${-angle}deg)`;
+  }
+}
+
+/* ============ Triple letter selector ============ */
+function buildTriple(containerId, initialStr, onChange, readoutId) {
+  const el = $(containerId);
+  const letters = initialStr.split('');
+  const wheels = [];
+
+  for (let i = 0; i < 3; i++) {
+    const col = document.createElement('div');
+    col.className = 'wheel-col';
+
+    const up = document.createElement('button');
+    up.textContent = '▲';
+    up.className = 'wheel-btn';
+    up.onclick = () => {
+      if (!powerOn) return;
+      const code = (letters[i].charCodeAt(0) - 65 - 1 + 26) % 26 + 65;
+      letters[i] = String.fromCharCode(code);
+      render();
+      SFX.dialClick();
+      onChange(letters.join(''));
+    };
+
+    const wheel = document.createElement('div');
+    wheel.className = 'wheel';
+    wheel.onclick = () => {
+      if (!powerOn) return;
+      const code = (letters[i].charCodeAt(0) - 65 + 1) % 26 + 65;
+      letters[i] = String.fromCharCode(code);
+      render();
+      SFX.dialClick();
+      onChange(letters.join(''));
+    };
+
+    const down = document.createElement('button');
+    down.textContent = '▼';
+    down.className = 'wheel-btn';
+    down.onclick = () => {
+      if (!powerOn) return;
+      const code = (letters[i].charCodeAt(0) - 65 + 1) % 26 + 65;
+      letters[i] = String.fromCharCode(code);
+      render();
+      SFX.dialClick();
+      onChange(letters.join(''));
+    };
+
+    col.appendChild(up);
+    col.appendChild(wheel);
+    col.appendChild(down);
+    el.appendChild(col);
+    wheels.push({ wheel, i });
+  }
+  function render() {
+    wheels.forEach(({ wheel, i }) => { wheel.textContent = letters[i]; });
+    $(readoutId).textContent = letters.join('');
+  }
+  render();
+}
+
+/* ============ Build dials ============ */
+const rotorDials = [];
+[0,1,2].forEach(i => {
+  const el = $('dial-rotor' + (i+1));
+  const initial = ['I','II','III'][i];
+  const d = new Dial(el, ROTOR_OPTIONS, initial, (v) => {
+    $('read-rotor' + (i+1)).textContent = v;
+    if (powerOn) { rebuildMachine(); encryptText(); }
+  });
+  rotorDials.push(d);
+});
+
+const reflectorDial = new Dial($('dial-reflector'), REFLECTOR_OPTIONS, 'B', (v) => {
+  $('read-reflector').textContent = v;
+  if (powerOn) { rebuildMachine(); encryptText(); }
+});
+
+buildTriple('positions-triple', curPositions, (v) => {
+  curPositions = v;
+  if (powerOn) { rebuildMachine(); encryptText(); }
+}, 'read-positions');
+
+buildTriple('rings-triple', curRings, (v) => {
+  curRings = v;
+  if (powerOn) { rebuildMachine(); encryptText(); }
+}, 'read-rings');
+
+/* ============ Plugboard ============ */
+function renderPlugChips() {
+  const c = $('plugChips');
+  c.innerHTML = '';
+  if (curPlugPairs.length === 0) {
+    const e = document.createElement('span');
+    e.className = 'plug-chip empty';
+    e.textContent = 'No pairs configured';
+    c.appendChild(e);
+    return;
+  }
+  curPlugPairs.forEach((pair, idx) => {
+    const chip = document.createElement('button');
+    chip.className = 'plug-chip';
+    chip.textContent = pair;
+    chip.onclick = () => {
+      if (!powerOn) return;
+      curPlugPairs.splice(idx, 1);
+      SFX.plugSnap();
+      renderPlugChips();
+      if (powerOn) { rebuildMachine(); encryptText(); }
+    };
+    c.appendChild(chip);
+  });
+}
+renderPlugChips();
+
+$('plugInput').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (!powerOn) return;
+  let val = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (val.length !== 2 || val[0] === val[1]) { SFX.error(); return; }
+  const used = new Set();
+  curPlugPairs.forEach(p => { used.add(p[0]); used.add(p[1]); });
+  if (used.has(val[0]) || used.has(val[1])) { SFX.error(); return; }
+  curPlugPairs.push(val);
+  e.target.value = '';
+  SFX.plugSnap();
+  renderPlugChips();
+  rebuildMachine();
+  encryptText();
+});
+
+/* ============ Boards ============ */
 function buildBoards() {
-  const lampboard = $('lampboard');
-  const keyboard = $('keyboard');
-  lampboard.innerHTML = '';
-  keyboard.innerHTML = '';
+  const lb = $('lampboard');
+  const kb = $('keyboard');
+  lb.innerHTML = ''; kb.innerHTML = '';
   for (const letter of ALPHABET) {
     const lamp = document.createElement('div');
     lamp.className = 'lamp';
     lamp.id = 'lamp-' + letter;
     lamp.textContent = letter;
-    lampboard.appendChild(lamp);
+    lb.appendChild(lamp);
 
     const key = document.createElement('button');
     key.className = 'key';
     key.textContent = letter;
-    key.dataset.letter = letter;
+    key.addEventListener('mousedown', () => { if (powerOn) SFX.keyDown(); });
+    key.addEventListener('touchstart', () => { if (powerOn) SFX.keyDown(); }, {passive:true});
+    key.addEventListener('mouseup', () => { if (powerOn) SFX.keyUp(); });
     key.addEventListener('click', () => pressKey(letter));
-    keyboard.appendChild(key);
+    kb.appendChild(key);
   }
 }
 
+/* ============ Machine wiring ============ */
 function readSettings() {
-  const rotors = [$('rotor1').value, $('rotor2').value, $('rotor3').value];
-  const reflector = $('reflector').value;
-  const positions = $('positions').value.toUpperCase().padEnd(3, 'A').slice(0, 3);
-  const rings = $('rings').value.toUpperCase().padEnd(3, 'A').slice(0, 3);
+  const rotorNames = rotorDials.map(d => d.getValue());
+  const reflector = reflectorDial.getValue();
+  const positions = curPositions;
+  const rings = curRings;
+  const plugboard = curPlugPairs.join(' ');
   const posNums = [...positions].map(c => (c.charCodeAt(0) - 65 + 26) % 26);
   const ringNums = [...rings].map(c => (c.charCodeAt(0) - 65 + 26) % 26);
-  return { rotors, reflector, posNums, ringNums, plugboard: $('plugboard').value };
+  return { rotorNames, reflector, posNums, ringNums, plugboard };
 }
 
 let machine = null;
 function rebuildMachine() {
   const s = readSettings();
-  machine = new Khode(s.rotors, s.reflector, s.posNums, s.ringNums, s.plugboard);
+  machine = new Khode(s.rotorNames, s.reflector, s.posNums, s.ringNums, s.plugboard);
   updateRotorDisplay();
 }
 
 function updateRotorDisplay() {
   if (!machine) return;
-  const display = $('rotorDisplay').children;
+  const disp = $('rotorDisplay').children;
   const pos = machine.getPositions();
   for (let i = 0; i < 3; i++) {
-    display[i].querySelector('.letter').textContent = pos[i];
+    disp[i].querySelector('.letter').textContent = pos[i];
   }
 }
 
 function pressKey(letter) {
+  if (!powerOn) return;
   if (!machine) rebuildMachine();
+  const before = machine.getPositions();
   const cipher = machine.encryptLetter(letter);
+  const after = machine.getPositions();
   updateRotorDisplay();
+  for (let i = 0; i < 3; i++) {
+    if (before[i] !== after[i]) setTimeout(() => SFX.rotorStep(), i * 25);
+  }
   const lamp = $('lamp-' + cipher);
   if (lamp) {
     lamp.classList.add('on');
+    SFX.lampOn();
     setTimeout(() => lamp.classList.remove('on'), 180);
   }
   const out = $('output');
@@ -693,101 +1440,114 @@ function pressKey(letter) {
 }
 
 function encryptText() {
+  if (!powerOn) return;
   rebuildMachine();
   const input = $('input').value;
   const output = machine.encrypt(input);
   $('output').value = output;
   updateRotorDisplay();
   updateMorse(output);
+  if (output.trim()) SFX.success();
 }
 
 function decryptText() {
+  if (!powerOn) return;
   rebuildMachine();
   const input = $('output').value || $('input').value;
   const plain = machine.encrypt(input);
   $('input').value = plain;
   updateMorse(plain);
+  SFX.success();
 }
 
 function updateMorse(text) {
-  const morse = textToMorse(text);
-  $('morseOut').textContent = morse || '—';
+  const m = textToMorse(text);
+  $('morseOut').textContent = m || '—';
 }
 
 function resetRotors() {
+  if (!powerOn) return;
+  SFX.reset();
   rebuildMachine();
   $('output').value = '';
   updateMorse('');
 }
 
 function clearAll() {
+  if (!powerOn) return;
+  SFX.clear();
   $('input').value = '';
   $('output').value = '';
   updateMorse('');
 }
 
 async function handlePlayMorse() {
+  if (!powerOn) return;
   const btn = $('playMorseBtn');
   if (btn.classList.contains('playing')) {
     playAbort = true;
     btn.classList.remove('playing');
-    btn.textContent = 'Play Morse';
     return;
   }
-  const morse = $('morseOut').textContent;
-  if (!morse || morse === '—') {
-    btn.textContent = 'Nothing to play';
-    setTimeout(() => btn.textContent = 'Play Morse', 1200);
+  const m = $('morseOut').textContent;
+  if (!m || m === '—') {
+    SFX.error();
     return;
   }
   btn.classList.add('playing');
-  btn.textContent = 'Stop';
-  await playMorseString(morse);
+  await playMorseString(m);
   btn.classList.remove('playing');
-  btn.textContent = 'Play Morse';
 }
 
-function openInstructions() { $('instrOverlay').classList.add('show'); }
-function closeInstructions() { $('instrOverlay').classList.remove('show'); }
+function toggleSound() {
+  soundMuted = !soundMuted;
+  const btn = $('soundToggle');
+  if (soundMuted) {
+    btn.classList.add('muted');
+    stopHum();
+  } else {
+    btn.classList.remove('muted');
+    if (powerOn) setTimeout(startHum, 100);
+  }
+}
+
+function openInstructions() { SFX.modalOpen(); $('instrOverlay').classList.add('show'); }
+function closeInstructions() { SFX.modalClose(); $('instrOverlay').classList.remove('show'); }
 
 document.addEventListener('DOMContentLoaded', () => {
   buildBoards();
   rebuildMachine();
-  encryptText();
 
   $('encryptBtn').addEventListener('click', encryptText);
   $('decryptBtn').addEventListener('click', decryptText);
   $('resetBtn').addEventListener('click', resetRotors);
   $('clearBtn').addEventListener('click', clearAll);
-
   $('instrBtn').addEventListener('click', openInstructions);
   $('closeInstr').addEventListener('click', closeInstructions);
   $('instrOverlay').addEventListener('click', (e) => {
     if (e.target === $('instrOverlay')) closeInstructions();
   });
-
   $('playMorseBtn').addEventListener('click', handlePlayMorse);
-
-  ['rotor1','rotor2','rotor3','reflector','positions','rings','plugboard']
-    .forEach(id => $(id).addEventListener('change', () => {
-      rebuildMachine();
-      encryptText();
-    }));
+  $('soundToggle').addEventListener('click', toggleSound);
 
   $('input').addEventListener('input', () => {
-    rebuildMachine();
-    encryptText();
+    if (powerOn) { rebuildMachine(); encryptText(); }
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeInstructions();
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (!powerOn) return;
     const ch = e.key.toUpperCase();
     if (/^[A-Z]$/.test(ch)) {
       e.preventDefault();
+      SFX.keyDown();
       pressKey(ch);
+      setTimeout(() => SFX.keyUp(), 60);
     }
   });
+
+  document.body.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
 });
 </script>
 </body>
