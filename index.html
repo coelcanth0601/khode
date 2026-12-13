@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Khode--Enigma  </title>
+<title>Enigma Machine + Morse Code</title>
 <style>
   :root {
     --bg: #1a1a1a;
@@ -337,26 +337,26 @@
 </head>
 <body>
 
-<h1>⚙ Khode ⚙</h1>
+<h1>⚙ Enigma Machine ⚙</h1>
 
 <!-- Instructions overlay -->
 <div class="overlay" id="instrOverlay">
   <div class="modal">
-    <h2> How to Use This Machine</h2>
+    <h2>📖 How to Use This Machine</h2>
     <div class="subtitle">A simple guide — no experience needed</div>
 
-    <h3> What is an Enigma machine?</h3>
+    <h3>🤔 What is an Enigma machine?</h3>
     <p>An Enigma machine is a <strong>secret code maker</strong> from World War II. You type a message, and it scrambles the letters into gibberish. Only someone with the <em>same settings</em> can unscramble it back.</p>
 
-    <h3>The Big Idea</h3>
+    <h3>🎯 The Big Idea</h3>
     <div class="step"><strong>Same settings = same result.</strong> If you and your friend both set your machines to exactly the same options, you can read each other's secret messages. Anyone without those exact settings just sees nonsense.</div>
 
-    <h3> Quick Start (3 steps)</h3>
+    <h3>🚀 Quick Start (3 steps)</h3>
     <div class="step"><strong>1.</strong> Type a message in the <strong>Input</strong> box (like <code>HELLO WORLD</code>).</div>
     <div class="step"><strong>2.</strong> Look at the <strong>Output</strong> box — that's your scrambled secret code.</div>
     <div class="step"><strong>3.</strong> To decode a secret, paste it into <strong>Input</strong> and press <strong>Encrypt</strong> again. Yes — the same button does both! That's the magic of Enigma.</div>
 
-    <h3> What do all the settings mean?</h3>
+    <h3>🔧 What do all the settings mean?</h3>
     <ul>
       <li><strong>Rotor 1 / 2 / 3</strong> — Three spinning wheels inside the machine. Different wheels mix letters differently. Just pick three (I, II, III...) and remember them.</li>
       <li><strong>Reflector</strong> — A mirror inside that bounces letters back. B or C — pick one and stick with it.</li>
@@ -365,24 +365,24 @@
       <li><strong>Plugboard</strong> — A set of letter pairs that swap with each other (like <code>AV</code> means A becomes V and V becomes A). Extra scrambling on top.</li>
     </ul>
 
-    <h3> The Golden Rule</h3>
+    <h3>💡 The Golden Rule</h3>
     <div class="step"><strong>To decode, use the SAME settings you used to encode.</strong> If your friend used rotors I-II-III with positions AAA, you must use the exact same. Otherwise you get garbage.</div>
 
-    <h3> Ways to type</h3>
+    <h3>⌨️ Ways to type</h3>
     <ul>
       <li>Click the round <strong>letter buttons</strong> on screen.</li>
       <li>Or just type on your <strong>real keyboard</strong> — it works too!</li>
     </ul>
 
-    <h3> Try this experiment</h3>
+    <h3>💡 Try this experiment</h3>
     <div class="step">
       Type <code>HELLO</code> in Input. Notice the Output is scrambled. Now type <code>H</code> — see how the rotors spin? Each letter you press changes the wheels, so the same letter typed twice gives <em>different</em> results. That's why Enigma was so hard to crack!
     </div>
 
-    <h3> Morse Code Button</h3>
+    <h3>🔊 Morse Code Button</h3>
     <p>Press <strong>Play Morse</strong> to hear the Output as real Morse code beeps. That's how WWII radio operators sent messages — short beeps (dots) and long beeps (dashes).</p>
 
-    <h3> Button Guide</h3>
+    <h3>🎮 Button Guide</h3>
     <ul>
       <li><strong>🔊 Play Morse</strong> — Hear the output as beeps.</li>
       <li><strong>Encrypt</strong> — Scramble (or unscramble) the input text.</li>
@@ -756,14 +756,14 @@ async function handlePlayMorse() {
     // Stop
     playAbort = true;
     btn.classList.remove('playing');
-    btn.textContent = ' Play Morse';
+    btn.textContent = '🔊 Play Morse';
     return;
   }
 
   const morse = $('morseOut').textContent;
   if (!morse || morse === '—') {
     btn.textContent = '⚠ Nothing to play';
-    setTimeout(() => btn.textContent = ' Play Morse', 1200);
+    setTimeout(() => btn.textContent = '🔊 Play Morse', 1200);
     return;
   }
 
@@ -773,7 +773,7 @@ async function handlePlayMorse() {
   await playMorseString(morse);
 
   btn.classList.remove('playing');
-  btn.textContent = ' Play Morse';
+  btn.textContent = '🔊 Play Morse';
 }
 
 /* ============ Instructions ============ */
@@ -814,4 +814,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') closeInstructions();
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
     const ch = e.key.toUpperCase();
-    if (/^[A-Z
+    if (/^[A-Z]$/.test(ch)) {
+      e.preventDefault();
+      pressKey(ch);
+    }
+  });
+});
+</script>
+</body>
+</html>
