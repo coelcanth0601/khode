@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enigma Machine + Morse Code</title>
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --panel: #2a2a2a;
+    --panel-2: #333;
+    --accent: #c9a227;
+    --accent-2: #e6c34a;
+    --text: #e8e8e8;
+    --muted: #888;
+    --lamp-off: #3a3a3a;
+    --lamp-on: #ffd54a;
+    --border: #444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    background: radial-gradient(circle at 50% 0%, #2a2a2a, #0d0d0d);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-size: 1.6rem;
+    margin: 10px 0 30px;
+    text-shadow: 0 0 15px rgba(201,162,39,0.4);
+  }
+  .machine {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: linear-gradient(#2a2a2a, #1f1f1f);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .setting {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .setting label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .setting select, .setting input {
+    width: 100%;
+    background: #111;
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+  }
+  .setting input[type="text"] { text-transform: uppercase; }
+  .setting select:focus, .setting input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(201,162,39,0.25);
+  }
+
+  /* Rotor display */
+  .rotors {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .rotor {
+    background: linear-gradient(#3a3a3a, #222);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    min-width: 70px;
+    text-align: center;
+  }
+  .rotor .name {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .rotor .letter {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--accent-2);
+    text-shadow: 0 0 8px rgba(230,195,74,0.5);
+  }
+
+  /* Lampboard */
+  .lampboard {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 6px;
+    margin: 20px 0;
+    padding: 14px;
+    background: #141414;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .lamp {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--lamp-off);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: #555;
+    border: 2px solid #222;
+    transition: all 0.08s;
+  }
+  .lamp.on {
+    background: var(--lamp-on);
+    color: #000;
+    box-shadow: 0 0 14px var(--lamp-on), 0 0 4px var(--lamp-on);
+    border-color: #fff2b0;
+  }
+
+  /* Keyboard */
+  .keyboard {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .key {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #555, #1a1a1a);
+    color: var(--text);
+    border: 2px solid #000;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.06s;
+    box-shadow: 0 3px 0 #000, 0 4px 6px rgba(0,0,0,0.5);
+  }
+  .key:hover { background: radial-gradient(circle at 35% 30%, #666, #222); }
+  .key:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #000;
+    background: radial-gradient(circle at 35% 30%, #777, #333);
+  }
+
+  /* IO Panels */
+  .io {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .io-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .io-panel h3 {
+    margin: 0 0 8px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .io-panel textarea {
+    width: 100%;
+    background: #111;
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    resize: vertical;
+    min-height: 70px;
+  }
+  .io-panel textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .io-panel .morse {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    word-break: break-all;
+    min-height: 20px;
+  }
+  .io-panel .morse-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  button.action {
+    background: linear-gradient(#3a3a3a, #222);
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.action:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(201,162,39,0.2);
+  }
+  button.action:active { transform: translateY(1px); }
+
+  @media (max-width: 700px) {
+    .io { grid-template-columns: 1fr; }
+    .lampboard, .keyboard { grid-template-columns: repeat(13, 1fr); }
+    .lamp, .key { font-size: 0.6rem; }
+    .rotor .letter { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>⚙ Enigma Machine ⚙</h1>
+
+<div class="machine">
+
+  <!-- Settings -->
+  <div class="settings">
+    <div class="setting">
+      <label>Rotor 1 (Left)</label>
+      <select id="rotor1">
+        <option value="I">I</option><option value="II">II</option>
+        <option value="III">III</option><option value="IV">IV</option>
+        <option value="V">V</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label>Rotor 2 (Middle)</label>
+      <select id="rotor2">
+        <option value="I">I</option><option value="II" selected>II</option>
+        <option value="III">III</option><option value="IV">IV</option>
+        <option value="V">V</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label>Rotor 3 (Right)</label>
+      <select id="rotor3">
+        <option value="I">I</option><option value="II">II</option>
+        <option value="III" selected>III</option><option value="IV">IV</option>
+        <option value="V">V</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label>Reflector</label>
+      <select id="reflector">
+        <option value="B" selected>B</option><option value="C">C</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label>Positions (A-Z)</label>
+      <input type="text" id="positions" value="AAA" maxlength="3">
+    </div>
+    <div class="setting">
+      <label>Ring Settings (A-Z)</label>
+      <input type="text" id="rings" value="AAA" maxlength="3">
+    </div>
+    <div class="setting" style="grid-column: span 2;">
+      <label>Plugboard Pairs (e.g. AV BS CG)</label>
+      <input type="text" id="plugboard" value="AV BS CG DL FU HZ IN KM OW RX">
+    </div>
+  </div>
+
+  <!-- Rotor display -->
+  <div class="rotors" id="rotorDisplay">
+    <div class="rotor"><div class="name">LEFT</div><div class="letter">A</div></div>
+    <div class="rotor"><div class="name">MIDDLE</div><div class="letter">A</div></div>
+    <div class="rotor"><div class="name">RIGHT</div><div class="letter">A</div></div>
+  </div>
+
+  <!-- Lampboard -->
+  <div class="lampboard" id="lampboard"></div>
+
+  <!-- Keyboard -->
+  <div class="keyboard" id="keyboard"></div>
+
+  <!-- IO Panels -->
+  <div class="io">
+    <div class="io-panel">
+      <h3>Input (Plaintext)</h3>
+      <textarea id="input" placeholder="Type or paste text...">HELLO WORLD</textarea>
+    </div>
+    <div class="io-panel">
+      <h3>Output (Ciphertext)</h3>
+      <textarea id="output" readonly></textarea>
+      <div class="morse-label">Morse Preview</div>
+      <div class="morse" id="morseOut">—</div>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="buttons">
+    <button class="action" id="encryptBtn">Encrypt</button>
+    <button class="action" id="decryptBtn">Decrypt (Same Settings)</button>
+    <button class="action" id="resetBtn">Reset Rotors</button>
+    <button class="action" id="clearBtn">Clear</button>
+  </div>
+</div>
+
+<script>
+/* ============ Enigma Core ============ */
+const ROTORS = {
+  'I':   { wiring: 'EKMFLGDQVZNTOWYHXUSPAIBRCJ', notch: 'Q' },
+  'II':  { wiring: 'AJDKSIRUXBLHWTMCQGZNPYFVOE', notch: 'E' },
+  'III': { wiring: 'BDFHJLCPRTXVZNYEIWGAKMUSQO', notch: 'V' },
+  'IV':  { wiring: 'ESOVPZJAYQUIRHXLNFTGKDCMWB', notch: 'J' },
+  'V':   { wiring: 'VZBRGITYUPSDNHLXAWMJQOFECK', notch: 'Z' },
+};
+const REFLECTORS = {
+  'B': 'YRUHQSLDPXNGOKMIEBFZCWVJAT',
+  'C': 'FVPJIAOYEDRZXWGCTKUQSBNMHL',
+};
+
+class Rotor {
+  constructor(name, position = 0, ring = 0) {
+    this.name = name;
+    this.wiring = ROTORS[name].wiring;
+    this.notch = ROTORS[name].notch.charCodeAt(0) - 65;
+    this.position = position;
+    this.ring = ring;
+  }
+  step() {
+    this.position = (this.position + 1) % 26;
+    return this.position === this.notch;
+  }
+  atNotch() { return this.position === this.notch; }
+  forward(c) {
+    const shifted = (c + this.position - this.ring + 26) % 26;
+    const out = this.wiring.charCodeAt(shifted) - 65;
+    return (out - this.position + this.ring + 26) % 26;
+  }
+  backward(c) {
+    const shifted = (c + this.position - this.ring + 26) % 26;
+    const idx = this.wiring.indexOf(String.fromCharCode(shifted + 65));
+    return (idx - this.position + this.ring + 26) % 26;
+  }
+}
+
+class Enigma {
+  constructor(rotorNames, reflectorName, positions, rings, plugboardStr) {
+    this.rotors = rotorNames.map((n, i) => new Rotor(n, positions[i], rings[i]));
+    this.reflector = REFLECTORS[reflectorName];
+    this.plugboardMap = [...Array(26).keys()];
+    this.parsePlugboard(plugboardStr);
+  }
+  parsePlugboard(str) {
+    this.plugboardMap = [...Array(26).keys()];
+    if (!str) return;
+    str.toUpperCase().split(/\s+/).forEach(pair => {
+      if (pair.length === 2) {
+        const a = pair.charCodeAt(0) - 65;
+        const b = pair.charCodeAt(1) - 65;
+        if (a >= 0 && a < 26 && b >= 0 && b < 26 && a !== b) {
+          this.plugboardMap[a] = b;
+          this.plugboardMap[b] = a;
+        }
+      }
+    });
+  }
+  stepRotors() {
+    const [r0, r1, r2] = this.rotors;
+    // Double-stepping
+    if (r1.atNotch()) {
+      r1.step();
+      r2.step();
+    } else if (r0.atNotch()) {
+      r1.step();
+    }
+    r0.step();
+  }
+  encryptLetter(letter) {
+    if (!/[A-Za-z]/.test(letter)) return letter;
+    let c = letter.toUpperCase().charCodeAt(0) - 65;
+    this.stepRotors();
+    c = this.plugboardMap[c];
+    for (const r of this.rotors) c = r.forward(c);
+    c = this.reflector.charCodeAt(c) - 65;
+    for (let i = this.rotors.length - 1; i >= 0; i--) c = this.rotors[i].backward(c);
+    c = this.plugboardMap[c];
+    return String.fromCharCode(c + 65);
+  }
+  encrypt(text) {
+    return [...text].map(ch => this.encryptLetter(ch)).join('');
+  }
+  getPositions() {
+    return this.rotors.map(r => String.fromCharCode(r.position + 65)).join('');
+  }
+}
+
+/* ============ Morse Code ============ */
+const MORSE = {
+  A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....',
+  I:'..', J:'.---', K:'-.-', L:'.-..', M:'--', N:'-.', O:'---', P:'.--.',
+  Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-',
+  Y:'-.--', Z:'--..',
+  '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-',
+  '5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+  '.':'.-.-.-', ',':'--..--', '?':'..--..', "'":'.----.', '!':'-.-.--',
+  '/':'-..-.', '(':'-.--.', ')':'-.--.-', '&':'.-...', ':':'---...',
+  ';':'-.-.-.', '=':'-...-', '+':'.-.-.', '-':'-....-', '_':'..--.-',
+  '"':'.-..-.', '$':'...-..-', '@':'.--.-.'
+};
+function textToMorse(text) {
+  return text.toUpperCase().split('').map(ch => {
+    if (ch === ' ') return '/';
+    return MORSE[ch] || '';
+  }).filter(Boolean).join(' ');
+}
+
+/* ============ UI Wiring ============ */
+const $ = id => document.getElementById(id);
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+// Build lampboard + keyboard
+function buildBoards() {
+  const lampboard = $('lampboard');
+  const keyboard = $('keyboard');
+  lampboard.innerHTML = '';
+  keyboard.innerHTML = '';
+  for (const letter of ALPHABET) {
+    const lamp = document.createElement('div');
+    lamp.className = 'lamp';
+    lamp.id = 'lamp-' + letter;
+    lamp.textContent = letter;
+    lampboard.appendChild(lamp);
+
+    const key = document.createElement('button');
+    key.className = 'key';
+    key.textContent = letter;
+    key.dataset.letter = letter;
+    key.addEventListener('click', () => pressKey(letter));
+    keyboard.appendChild(key);
+  }
+}
+
+// Read settings
+function readSettings() {
+  const rotors = [$('rotor1').value, $('rotor2').value, $('rotor3').value];
+  const reflector = $('reflector').value;
+  const positions = $('positions').value.toUpperCase().padEnd(3, 'A').slice(0, 3);
+  const rings = $('rings').value.toUpperCase().padEnd(3, 'A').slice(0, 3);
+  const posNums = [...positions].map(c => (c.charCodeAt(0) - 65 + 26) % 26);
+  const ringNums = [...rings].map(c => (c.charCodeAt(0) - 65 + 26) % 26);
+  return { rotors, reflector, posNums, ringNums, plugboard: $('plugboard').value };
+}
+
+let machine = null;
+function rebuildMachine() {
+  const s = readSettings();
+  machine = new Enigma(s.rotors, s.reflector, s.posNums, s.ringNums, s.plugboard);
+  updateRotorDisplay();
+}
+
+function updateRotorDisplay() {
+  if (!machine) return;
+  const display = $('rotorDisplay').children;
+  const pos = machine.getPositions();
+  for (let i = 0; i < 3; i++) {
+    display[i].querySelector('.letter').textContent = pos[i];
+  }
+}
+
+// Press a key: encrypt single letter, flash lamp
+function pressKey(letter) {
+  if (!machine) rebuildMachine();
+  const cipher = machine.encryptLetter(letter);
+  updateRotorDisplay();
+
+  // Lamp flash
+  const lamp = $('lamp-' + cipher);
+  if (lamp) {
+    lamp.classList.add('on');
+    setTimeout(() => lamp.classList.remove('on'), 180);
+  }
+
+  // Append to output
+  const out = $('output');
+  out.value += cipher;
+  updateMorse(out.value);
+}
+
+// Full text encryption
+function encryptText() {
+  rebuildMachine();
+  const input = $('input').value;
+  const output = machine.encrypt(input);
+  $('output').value = output;
+  updateRotorDisplay();
+  updateMorse(output);
+}
+
+function decryptText() {
+  // Enigma is self-reciprocal: same settings, same operation
+  rebuildMachine();
+  const input = $('output').value || $('input').value;
+  const plain = machine.encrypt(input);
+  $('input').value = plain;
+  updateMorse(plain);
+}
+
+function updateMorse(text) {
+  const morse = textToMorse(text);
+  $('morseOut').textContent = morse || '—';
+}
+
+// Reset rotors to settings position
+function resetRotors() {
+  rebuildMachine();
+  $('output').value = '';
+  updateMorse('');
+}
+
+// Clear everything
+function clearAll() {
+  $('input').value = '';
+  $('output').value = '';
+  updateMorse('');
+}
+
+/* ============ Init ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  buildBoards();
+  rebuildMachine();
+  encryptText();
+
+  $('encryptBtn').addEventListener('click', encryptText);
+  $('decryptBtn').addEventListener('click', decryptText);
+  $('resetBtn').addEventListener('click', resetRotors);
+  $('clearBtn').addEventListener('click', clearAll);
+
+  // Live re-encrypt on settings change
+  ['rotor1','rotor2','rotor3','reflector','positions','rings','plugboard']
+    .forEach(id => $(id).addEventListener('change', () => {
+      rebuildMachine();
+      encryptText();
+    }));
+
+  $('input').addEventListener('input', () => {
+    rebuildMachine();
+    encryptText();
+  });
+
+  // Physical keyboard support
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    const ch = e.key.toUpperCase();
+    if (/^[A-Z]$/.test(ch)) {
+      e.preventDefault();
+      pressKey(ch);
+    }
+  });
+});
+</script>
+</body>
+</html>
